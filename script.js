@@ -620,9 +620,19 @@
       STATE.pendingDeposit = 0;
       addTransactionRecord(amount, 'Cash Deposit');
       updateBalanceDisplays();
-      SoundFX.success();
-      showDashboard();
+      showDepositSuccessVisual(amount);
     }, 1600);
+  }
+
+  function showDepositSuccessVisual(amount) {
+    showScreen(elements.cashScreen);
+    const titleEl = elements.cashScreen ? elements.cashScreen.querySelector('.cash-title') : null;
+    if (titleEl) titleEl.textContent = 'DEPOSIT SUCCESSFUL';
+    if (elements.cashAmountDisplay) elements.cashAmountDisplay.textContent = '+ ' + formatCurrency(amount);
+    if (elements.cashNotes) elements.cashNotes.innerHTML = '';
+    if (elements.cashStatus) elements.cashStatus.textContent = `✅ CREDITED · NEW BALANCE: ${formatCurrency(STATE.balance)}`;
+    if (elements.cashShutter) elements.cashShutter.classList.remove('open');
+    SoundFX.success();
   }
 
   function selectDepositQuickAmount(amount, buttonEl) {
@@ -666,6 +676,9 @@
 
   function dispenseCashVisual(amount) {
     showScreen(elements.cashScreen);
+    const titleEl = elements.cashScreen ? elements.cashScreen.querySelector('.cash-title') : null;
+    if (titleEl) titleEl.textContent = 'PLEASE COLLECT YOUR CASH';
+    if (elements.cashStatus) elements.cashStatus.textContent = '✅ TRANSACTION SUCCESSFUL';
     if (elements.cashAmountDisplay) elements.cashAmountDisplay.textContent = formatCurrency(amount);
 
     // Open physical shutter
