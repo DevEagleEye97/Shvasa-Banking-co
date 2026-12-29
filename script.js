@@ -30,8 +30,9 @@
     // Lock countdown
     lockTimer: null,
     lockRemaining: 30,
-    // Pending withdrawal amount
+    // Pending withdrawal & deposit amounts
     pendingWithdrawal: 0,
+    pendingDeposit: 0,
     // Transaction history (stored in localStorage)
     transactions: []
   };
@@ -46,6 +47,7 @@
     pinScreen: document.getElementById('pinScreen'),
     lockedScreen: document.getElementById('lockedScreen'),
     dashboardScreen: document.getElementById('dashboardScreen'),
+    depositScreen: document.getElementById('depositScreen'),
     withdrawScreen: document.getElementById('withdrawScreen'),
     confirmWithdrawScreen: document.getElementById('confirmWithdrawScreen'),
     processingScreen: document.getElementById('processingScreen'),
@@ -100,6 +102,7 @@
 
     // Dashboard
     balanceDisplay: document.getElementById('balanceDisplay'),
+    depositBtn: document.getElementById('depositBtn'),
     withdrawBtn: document.getElementById('withdrawBtn'),
     balanceBtn: document.getElementById('balanceBtn'),
     netBankingBtn: document.getElementById('netBankingBtn'),
@@ -572,14 +575,53 @@
     STATE.pendingDeposit = 0;
   }
 
-  function executeDeposit(amount) {
+  function showDepositError(msg) {
+    if (elements.depositMsg) {
+      elements.depositMsg.textContent = msg;
+      elements.depositMsg.className = 'deposit-msg error';
+    }
+  }
+
+  function executeDeposit() {
     SoundFX.click();
-    STATE.balance += amount;
-    savePersistedData();
-    addTransactionRecord(amount, 'Cash Deposit');
-    updateBalanceDisplays();
-    SoundFX.success();
-    showDashboard();
+    const inputVal = elements.customDepositAmount ? parseInt(elements.customDepositAmount.value, 10) : 0;
+    const amount = !isNaN(inputVal) && inputVal > 0 ? inputVal : STATE.pendingDeposit;
+
+    // C Equivalent Validations:
+    // 1. if (deposit_amount <= 0)
+    if (!amount || amount <= 0) {
+      SoundFX.error();
+      showDepositError('INVALID AMOUNT: Please enter an amount greater than ₹0.');
+      return;
+    }
+
+    // 2. if (deposit_amount % 100 != 0)
+    if (amount % 100 !== 0) {
+      SoundFX.error();
+      showDepositError('INVALID DENOMINATION: Please enter multiples of ₹100.');
+      return;
+    }
+
+    STATE.pendingDeposit = amount;
+    showScreen(elements.processingScreen);
+    if (elements.processingText) elements.processingText.textContent = 'PROCESSING DEPOSIT...';
+    if (elements.processingSteps) elements.processingSteps.textContent = 'Validating cash notes...';
+    if (elements.processingTerminal) elements.processingTerminal.textContent = 'TX_REQ: DEPOSIT_CASH';
+
+    setTimeout(() => {
+      if (elements.processingSteps) elements.processingSteps.textContent = 'CREDITING ACCOUNT...';
+      if (elements.processingTerminal) elements.processingTerminal.textContent = `DEPOSIT_AMT: +${amount} | VALIDATOR: OK`;
+    }, 800);
+
+    setTimeout(() => {
+      // Credit balance (C Equivalent: balance = balance + deposit_amount;)
+      STATE.balance += amount;
+      STATE.pendingDeposit = 0;
+      addTransactionRecord(amount, 'Cash Deposit');
+      updateBalanceDisplays();
+      SoundFX.success();
+      showDashboard();
+    }, 1600);
   }
 
   function selectDepositQuickAmount(amount, buttonEl) {
@@ -587,6 +629,10 @@
     document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('active'));
     if (buttonEl) buttonEl.classList.add('active');
     if (elements.customDepositAmount) elements.customDepositAmount.value = amount;
+    if (elements.depositMsg) {
+      elements.depositMsg.textContent = '';
+      elements.depositMsg.className = 'deposit-msg';
+    }
     STATE.pendingDeposit = amount;
   }
 
@@ -664,14 +710,14 @@
     SoundFX.success();
   }
 
-  function addTransactionRecord(amount) {
+  function addTransactionRecord(amount, type = 'Cash Withdrawal') {
     const now = new Date();
     const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
       ', ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
     STATE.transactions.unshift({
       date: dateStr,
-      type: 'Cash Withdrawal',
+      type: type,
       amount: amount,
       balance: STATE.balance,
       status: 'SUCCESS'
@@ -698,7 +744,7 @@
         <div class="receipt-row"><span>Card No:</span><span>XXXX XXXX 8765</span></div>
         <div class="receipt-row"><span>Tx Type:</span><span>${lastTx.type}</span></div>
         <div class="receipt-line"></div>
-        <div class="receipt-row"><span>Withdrawn:</span><strong>${formatCurrency(lastTx.amount)}</strong></div>
+        <div class="receipt-row"><span>${lastTx.type === 'Cash Deposit' ? 'Deposited:' : 'Withdrawn:'}</span><strong>${formatCurrency(lastTx.amount)}</strong></div>
         <div class="receipt-row"><span>Available Bal:</span><strong>${formatCurrency(lastTx.balance)}</strong></div>
         <div class="receipt-row"><span>Status:</span><span style="color:#059669;font-weight:700;">SUCCESS</span></div>
       `;
@@ -756,6 +802,9 @@
       } else {
         let listHtml = '<div class="tx-timeline">';
         STATE.transactions.forEach(tx => {
+          const isDeposit = tx.type === 'Cash Deposit';
+          const amtText = `${isDeposit ? '+' : '-'} ${formatCurrency(tx.amount)}`;
+          const amtStyle = isDeposit ? ' style="color:#34d399;"' : '';
           listHtml += `
             <div class="tx-item">
               <div>
@@ -763,7 +812,7 @@
                 <div class="tx-date">${tx.date}</div>
               </div>
               <div>
-                <div class="tx-amount">- ${formatCurrency(tx.amount)}</div>
+                <div class="tx-amount"${amtStyle}>${amtText}</div>
                 <div class="tx-bal">Bal: ${formatCurrency(tx.balance)}</div>
               </div>
             </div>
