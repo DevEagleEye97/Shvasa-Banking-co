@@ -268,6 +268,7 @@
     elements.pinScreen,
     elements.lockedScreen,
     elements.dashboardScreen,
+    elements.depositScreen,
     elements.withdrawScreen,
     elements.confirmWithdrawScreen,
     elements.processingScreen,
