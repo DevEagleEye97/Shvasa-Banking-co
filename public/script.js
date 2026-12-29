@@ -112,6 +112,13 @@
     proceedWithdrawBtn: document.getElementById('proceedWithdrawBtn'),
     withdrawBackBtn: document.getElementById('withdrawBackBtn'),
 
+    // Deposit Screen
+    depositQuickAmounts: document.getElementById('depositQuickAmounts'),
+    customDepositAmount: document.getElementById('customDepositAmount'),
+    depositMsg: document.getElementById('depositMsg'),
+    proceedDepositBtn: document.getElementById('proceedDepositBtn'),
+    depositBackBtn: document.getElementById('depositBackBtn'),
+
     // Confirm Withdraw
     confirmAmount: document.getElementById('confirmAmount'),
     confirmCurrent: document.getElementById('confirmCurrent'),
@@ -553,6 +560,36 @@
     if (elements.confirmRemaining) elements.confirmRemaining.textContent = formatCurrency(STATE.balance - amount);
   }
 
+  function showDepositScreen() {
+    showScreen(elements.depositScreen);
+    if (elements.customDepositAmount) elements.customDepositAmount.value = '';
+    if (elements.depositMsg) {
+      elements.depositMsg.textContent = '';
+      elements.depositMsg.className = 'deposit-msg';
+    }
+    // Deselect quick buttons
+    document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('active'));
+    STATE.pendingDeposit = 0;
+  }
+
+  function executeDeposit(amount) {
+    SoundFX.click();
+    STATE.balance += amount;
+    savePersistedData();
+    addTransactionRecord(amount, 'Cash Deposit');
+    updateBalanceDisplays();
+    SoundFX.success();
+    showDashboard();
+  }
+
+  function selectDepositQuickAmount(amount, buttonEl) {
+    SoundFX.click();
+    document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('active'));
+    if (buttonEl) buttonEl.classList.add('active');
+    if (elements.customDepositAmount) elements.customDepositAmount.value = amount;
+    STATE.pendingDeposit = amount;
+  }
+
   function executeWithdrawal() {
     SoundFX.click();
     showScreen(elements.processingScreen);
@@ -837,7 +874,7 @@ if (entered_pin == actual_pin) {
 }`,
     menu: `// 2. MAIN MENU SELECTION (switch - case)
 int choice;
-printf("1. Check Balance\n2. Withdraw\n3. Exit\n");
+printf("1. Check Balance\n2. Deposit\n3. Withdraw\n4. Internet Banking\n5. Exit");
 scanf("%d", &choice);
 
 switch(choice) {
@@ -845,9 +882,35 @@ switch(choice) {
         printf("Balance = Rs %d\n", balance);
         break;
     case 2:
-        withdrawMoney();
+        // Deposit logic
+        int deposit_amount;
+        printf("Enter deposit amount (Multiples of Rs 100): Rs ");
+        scanf("%d", &deposit_amount);
+        if (deposit_amount > 0 && deposit_amount % 100 == 0) {
+            balance = balance + deposit_amount;
+            printf("Deposit Successful! Updated Balance: Rs %d\n", balance);
+        } else {
+            printf("Invalid deposit amount.\n");
+        }
         break;
     case 3:
+        // Withdrawal logic
+        int amount;
+        scanf("%d", &amount);
+        if (amount <= 0) {
+            printf("Invalid Amount!\n");
+        } else if (amount > balance) {
+            printf("Insufficient Balance!\n");
+        } else {
+            balance = balance - amount;
+            printf("Withdrawal Successful! Cash Dispensed: Rs %d\n", amount);
+            printf("Updated Balance: Rs %d\n", balance);
+        }
+        break;
+    case 4:
+        printf("Total Balance: Rs %d\n", balance);
+        break;
+    case 5:
         printf("Thank you for banking with us.\n");
         break;
     default:
@@ -858,11 +921,9 @@ int amount;
 scanf("%d", &amount);
 
 if (amount <= 0) {
-    printf("Invalid Amount!\n");
-} 
+    printf("Invalid Amount!\n");} 
 else if (amount > balance) {
-    printf("Insufficient Balance!\n");
-} 
+    printf("Insufficient Balance!\n");} 
 else {
     // Arithmetic Operator: balance - amount
     balance = balance - amount;
@@ -874,7 +935,22 @@ printf("==================================\n");
 printf("Account: XXXX XXXX 4521\n");
 printf("Available Balance = Rs %d\n", balance);
 printf("Status: Active\n");
-printf("==================================\n");`
+printf("==================================\n";`,
+    deposit: `// 5. CASH DEPOSIT LOGIC (Arithmetic & Validation)
+int deposit_amount;
+scanf("%d", &deposit_amount);
+
+if (deposit_amount <= 0) {
+    printf("Invalid amount. Deposit must be greater than Rs 0.\n");
+} else if (deposit_amount % 100 != 0) {
+    printf("Please insert notes in denominations of Rs 100, 200, or 500.\n");
+} else {
+    // Arithmetic Operator: balance + deposit_amount
+    balance = balance + deposit_amount;
+    printf("Cash accepted by validator.\n");
+    printf("Deposited Amount : Rs %d\n", deposit_amount);
+    printf("Updated Balance  : Rs %d\n", balance);
+}`
   };
 
   function showCCode(topic) {
@@ -968,6 +1044,7 @@ printf("==================================\n");`
     // Dashboard Buttons
     if (elements.withdrawBtn) elements.withdrawBtn.addEventListener('click', () => { SoundFX.click(); showWithdrawScreen(); });
     if (elements.balanceBtn) elements.balanceBtn.addEventListener('click', showBalanceScreen);
+    if (elements.depositBtn) elements.depositBtn.addEventListener('click', () => { SoundFX.click(); showDepositScreen(); });
     if (elements.netBankingBtn) elements.netBankingBtn.addEventListener('click', () => showNetBankingScreen('summary'));
     if (elements.ejectBtn) elements.ejectBtn.addEventListener('click', ejectCard);
 
@@ -987,6 +1064,18 @@ printf("==================================\n");`
     if (elements.confirmWithdrawBtn) elements.confirmWithdrawBtn.addEventListener('click', executeWithdrawal);
     if (elements.cancelWithdrawBtn) elements.cancelWithdrawBtn.addEventListener('click', () => { SoundFX.click(); showDashboard(); });
     if (elements.confirmBackBtn) elements.confirmBackBtn.addEventListener('click', () => { SoundFX.click(); showWithdrawScreen(); });
+
+    // Deposit Screen Actions
+    if (elements.depositBackBtn) elements.depositBackBtn.addEventListener('click', () => { SoundFX.click(); showDashboard(); });
+    if (elements.proceedDepositBtn) elements.proceedDepositBtn.addEventListener('click', executeDeposit);
+    if (elements.depositQuickAmounts) {
+      elements.depositQuickAmounts.addEventListener('click', (e) => {
+        const btn = e.target.closest('.amount-btn');
+        if (btn) {
+          selectDepositQuickAmount(parseInt(btn.dataset.amount, 10), btn);
+        }
+      });
+    }
 
     // Cash Screen Actions
     if (elements.printReceiptBtn) elements.printReceiptBtn.addEventListener('click', printReceipt);
