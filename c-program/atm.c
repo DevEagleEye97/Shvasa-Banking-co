@@ -30,6 +30,7 @@ int main()
     int balance = 10000;         // Starting educational account balance (INR)
     int choice = 0;              // User menu choice
     int withdraw_amount = 0;     // Amount requested for cash withdrawal
+    int deposit_amount = 0;      // Amount requested for cash deposit
     int attempts = 0;            // Failed attempt counter
     int is_authenticated = 0;    // Flag (0 = No, 1 = Yes)
 
@@ -85,17 +86,18 @@ int main()
     // -------------------------------------------------------------
     // 3. MAIN ATM INTERACTIVE MENU LOOP
     // -------------------------------------------------------------
-    while (choice != 4)
+    while (choice != 5)
     {
         printf("\n--------------------------------------------------------\n");
         printf("                   ATM MAIN MENU                        \n");
         printf("--------------------------------------------------------\n");
         printf("  1. Check Account Balance\n");
-        printf("  2. Withdraw Money (Cash)\n");
-        printf("  3. Internet Banking (Summary)\n");
-        printf("  4. Eject Card / Exit\n");
+        printf("  2. Deposit Cash\n");
+        printf("  3. Withdraw Money (Cash)\n");
+        printf("  4. Internet Banking (Summary)\n");
+        printf("  5. Eject Card / Exit\n");
         printf("--------------------------------------------------------\n");
-        printf("Enter your choice (1-4): ");
+        printf("Enter your choice (1-5): ");
         scanf("%d", &choice);
 
         // ---------------------------------------------------------
@@ -113,7 +115,37 @@ int main()
                 break;
 
             case 2:
-                // Option 2: Cash Withdrawal
+                // Option 2: Cash Deposit (New Feature)
+                printf("\n>>> [CASH DEPOSIT]\n");
+                printf("    Current Balance: Rs %d\n", balance);
+                printf("    Enter deposit amount (Multiples of Rs 100): Rs ");
+
+                if (scanf("%d", &deposit_amount) != 1)
+                {
+                    printf("\n    [ERROR] Invalid input. Please enter digits only.\n");
+                    while (getchar() != '\n');
+                    break;
+                }
+
+                if (deposit_amount <= 0)
+                {
+                    printf("\n    [ERROR] Invalid amount. Deposit must be greater than Rs 0.\n");
+                }
+                else if (deposit_amount % 100 != 0)
+                {
+                    printf("\n    [ERROR] Please insert notes in denominations of Rs 100, 200, or 500.\n");
+                }
+                else
+                {
+                    balance = balance + deposit_amount; // Arithmetic operator: +
+                    printf("\n    [SUCCESS] Cash accepted by validator.\n");
+                    printf("    Deposited Amount : Rs %d\n", deposit_amount);
+                    printf("    Updated Balance  : Rs %d\n", balance);
+                }
+                break;
+
+            case 3:
+                // Option 3: Cash Withdrawal
                 printf("\n>>> [CASH WITHDRAWAL]\n");
                 printf("    Available Balance: Rs %d\n", balance);
                 printf("    Enter withdrawal amount (Multiples of Rs 100): Rs ");
@@ -132,8 +164,7 @@ int main()
                 // Validation Condition 3: Check for sufficient balance
                 else if (withdraw_amount > balance)
                 {
-                    printf("\n    [DECLINED] Insufficient Balance!\n");
-                    printf("    Requested: Rs %d | Available: Rs %d\n", withdraw_amount, balance);
+                    printf("\n    [DECLINED] Insufficient Balance! Available: Rs %d\n", balance);
                 }
                 // Condition 4: Successful transaction
                 else
@@ -149,23 +180,16 @@ int main()
                 }
                 break;
 
-            case 3:
-                // Option 3: Internet Banking Overview
+            case 4:
+                // Option 4: Internet Banking Overview
                 printf("\n>>> [INTERNET BANKING SIMULATION]\n");
-                printf("    Bank Name      : Shvasa Bank Ltd.\n");
-                printf("    Account Type   : Premium Savings Account (Demo)\n");
-                printf("    Account Number : XXXX XXXX 4521\n");
-                printf("    Branch Code    : GV-IN-007\n");
-                printf("    Net Banking    : Enabled (256-Bit SSL Mock)\n");
-                printf("    Total Balance  : Rs %d\n", balance);
+                printf("    Total Balance: Rs %d\n", balance);
                 break;
 
-            case 4:
-                // Option 4: Card Ejection and Session End
+            case 5:
+                // Option 5: Exit
                 printf("\n========================================================\n");
-                printf("  PLEASE COLLECT YOUR CARD FROM THE SLOT\n");
-                printf("  Thank you for banking with SHVASA BANK!\n");
-                printf("  Have a wonderful day ahead.\n");
+                printf("  PLEASE COLLECT YOUR CARD. THANK YOU FOR VISITING!\n");
                 printf("========================================================\n\n");
                 break;
 

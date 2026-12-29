@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>" />
 </head>
 <body>
   <div class="particles" id="particlesContainer" aria-hidden="true"></div>
@@ -27,6 +28,7 @@
       </div>
     </div>
     <div class="top-bar-right">
+      <div class="ai-badge" title="Interface, physics, and state machine built by AI"><span class="ai-sparkle">✨</span>BUILT BY AI</div>
       <div class="edu-badge"><span class="edu-dot"></span>EDUCATIONAL DEMO</div>
       <button class="sound-btn" id="soundToggle" aria-label="Toggle Sound">🔊</button>
       <button class="settings-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
@@ -58,6 +60,10 @@
           <li>Logical Operators (&amp;&amp;, ||)</li>
         </ul>
       </div>
+      <div class="settings-section ai-credit-section">
+        <h3>✨ AI Engineering</h3>
+        <p>This entire banking UI, tactile 3D card physics, Web Audio synthesizer, and C code simulation were engineered and built by AI.</p>
+      </div>
       <div class="settings-section disclaimer">
         <p>⚠️ This is a <strong>100% educational simulation</strong>. No real banking data is used or stored.</p>
       </div>
@@ -73,7 +79,7 @@
           </div>
           <div class="atm-brand">
             <span class="atm-brand-icon">🌿</span>
-            <div><div class="atm-brand-name">SHVASA</div><div class="atm-brand-sub">SECURE ATM</div></div>
+            <div><div class="atm-brand-name">SHVASA</div><div class="atm-brand-sub">SECURE ATM · <span class="ai-bezel-tag">AI BUILT</span></div></div>
           </div>
           <div class="contactless-symbol">
             <div class="wave w1"></div><div class="wave w2"></div><div class="wave w3"></div>
@@ -90,6 +96,7 @@
               </div>
               <div class="idle-info">
                 <p class="idle-sub">Virtual ATM Banking System</p>
+                <div class="ai-idle-badge"><span class="ai-pulse-dot">✦</span> UI BUILT BY AI</div>
                 <div class="idle-time" id="idleTime"></div>
                 <div class="security-indicator">
                   <span class="lock-icon">🔐</span>
@@ -162,6 +169,12 @@
                 </div>
               </div>
               <div class="menu-grid">
+                <button class="menu-card" id="depositBtn">
+                  <span class="menu-icon">📥</span>
+                  <span class="menu-title">DEPOSIT CASH</span>
+                  <span class="menu-desc">Add funds to balance</span>
+                  <span class="menu-arrow">→</span>
+                </button>
                 <button class="menu-card" id="withdrawBtn">
                   <span class="menu-icon">💰</span>
                   <span class="menu-title">WITHDRAW</span>
@@ -210,6 +223,29 @@
               </div>
               <div class="withdraw-msg" id="withdrawMsg"></div>
               <button class="btn-primary" id="proceedWithdrawBtn">PROCEED →</button>
+            </div>
+            <div class="screen-panel hidden" id="depositScreen">
+              <div class="screen-top-bar">
+                <button class="back-btn" id="depositBackBtn">← Back</button>
+                <h2 class="screen-title">DEPOSIT CASH</h2>
+              </div>
+              <p class="screen-sub">How much would you like to deposit?</p>
+              <div class="quick-amounts" id="depositQuickAmounts">
+                <button class="amount-btn" data-amount="500">₹500</button>
+                <button class="amount-btn" data-amount="1000">₹1,000</button>
+                <button class="amount-btn" data-amount="2000">₹2,000</button>
+                <button class="amount-btn" data-amount="5000">₹5,000</button>
+                <button class="amount-btn" data-amount="10000">₹10,000</button>
+              </div>
+              <div class="custom-amount-row">
+                <label class="custom-label" for="customDepositAmount">Custom Amount</label>
+                <div class="custom-input-wrap">
+                  <span class="rupee-prefix">₹</span>
+                  <input type="number" class="custom-input" id="customDepositAmount" placeholder="Enter amount" min="1" step="100" />
+                </div>
+              </div>
+              <div class="deposit-msg" id="depositMsg"></div>
+              <button class="btn-primary" id="proceedDepositBtn">PROCEED →</button>
             </div>
             <div class="screen-panel hidden" id="confirmWithdrawScreen">
               <div class="screen-top-bar">
@@ -400,7 +436,7 @@
       <div class="receipt-body" id="receiptBody"></div>
       <div class="receipt-footer">
         <div class="receipt-line"></div>
-        <div class="receipt-edu">⚠️ EDUCATIONAL DEMO</div>
+        <div class="receipt-edu">⚠️ EDUCATIONAL DEMO · AI BUILT</div>
         <div class="receipt-edu-sub">Not a real transaction receipt</div>
         <div class="receipt-line"></div>
         <div class="receipt-thank">Thank you for using Shvasa Bank</div>
@@ -423,6 +459,7 @@
         <button class="c-tab" data-ctab="menu">Menu</button>
         <button class="c-tab" data-ctab="withdraw">Withdraw</button>
         <button class="c-tab" data-ctab="balance">Balance</button>
+        <button class="c-tab" data-ctab="deposit">Deposit</button>
       </div>
       <div class="c-code-display" id="cCodeDisplay"></div>
     </div>
@@ -431,7 +468,7 @@
     <div class="footer-content">
       <div class="footer-brand">🌿 SHVASA BANK — Virtual Banking System</div>
       <div class="footer-edu">⚠️ 100% educational simulation. No real banking data used or stored.</div>
-      <div class="footer-tech">Built with HTML5 · CSS3 · Vanilla JavaScript · C Programming Logic</div>
+      <div class="footer-tech">Built with HTML5 · CSS3 · Vanilla JavaScript · C Programming Logic · <span class="ai-footer-highlight">✨ UI Engineered &amp; Built by AI</span></div>
     </div>
   </footer>
   <script src="/script.js"></script>
