@@ -98,7 +98,12 @@ int main()
         printf("  5. Eject Card / Exit\n");
         printf("--------------------------------------------------------\n");
         printf("Enter your choice (1-5): ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1)
+        {
+            printf("\n    [ERROR] Invalid input. Please enter digits only (1-5).\n");
+            while (getchar() != '\n');
+            continue;
+        }
 
         // ---------------------------------------------------------
         // 4. DECISION MAKING LOGIC (switch - case)
