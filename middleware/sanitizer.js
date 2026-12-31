@@ -35,7 +35,9 @@ const sanitizeObject = (obj) => {
   }
 
   const sanitized = {};
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   for (const [key, value] of Object.entries(obj)) {
+    if (FORBIDDEN_KEYS.has(key)) continue;
     if (typeof value === 'string') {
       sanitized[key] = sanitizeString(value);
     } else if (typeof value === 'object') {

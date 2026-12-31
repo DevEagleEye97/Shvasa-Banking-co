@@ -1,20 +1,19 @@
-# 🌿 Shvasa Bank — Virtual Indian ATM System
-## Agent Architecture & Implementation Documentation
+# Shvasa Bank — Virtual Indian ATM System
+## Agent Architecture, Security & Implementation Documentation
 
-> **Status:** Completed & Validated  
-> **Target Audience:** College/University Engineering & Computer Science Students, Evaluators, and AI Agent Engineers  
-> **Core Educational Objective:** Demonstrate how fundamental C programming concepts (`int`, `printf`, `scanf`, `if/else`, `switch/case`, arithmetic & logical operators) power the automated decision-making engine of a modern banking ATM simulation through an interactive HTML5, CSS3, and JavaScript interface.
+> **Status:** Completed, Hardened & Validated  
+> **Created by:** Team Bhairava — "Dhanush Gangadhar"  
+> **Target Audience:** Engineering & CS Students, Evaluators, and AI Agent Engineers  
+> **Core Educational Objective:** Demonstrate how foundational C programming concepts (`int`, `char` arrays, `printf`, `scanf`, `if/else`, `switch/case`, loops, arithmetic & logical operators, and buffer-safe input handling) power an interactive ATM simulation alongside a security-hardened Node.js/Express backend.
 
 ---
 
 ## 1. Executive Summary
 
-We have created **Shvasa Bank**, a virtual Indian ATM banking simulation. The application mirrors the physical hardware workflow and digital user experience of a real-world ATM machine while remaining a safe, contained educational demonstration.
-
-### Key Highlights:
-- **No external frameworks/libraries used:** 100% Vanilla HTML5, CSS3, and JavaScript.
-- **Physical ATM Simulation:** Animated card slot with reading LED, motorized cash dispenser shutter, currency notes, thermal receipt paper modal, and synthesized audio using the browser's Web Audio API.
-- **Strict Logic Parity with C:** Every screen transition and transaction condition maps directly to standard first-year engineering C programming logic.
+**Shvasa Bank** is a virtual Indian ATM banking simulation featuring:
+- **Vanilla HTML5, CSS3 & JavaScript Frontend** with physical ATM bezel, animated debit card insertion/ejection, cash shutter & note dispenser, thermal receipt modal, Web Audio API synthesizer, and an educational C logic comparison panel.
+- **Standalone C Program (`c-program/atm.c`)** implementing strict logic parity with buffer-safe input validation, array-based session Mini-Statement, and Security PIN Change.
+- **Hardened Node.js / Express Backend (`server.js` + Vercel Serverless `api/index.js`)** with layered routes, controllers, services, validation, sanitization, rate limiting, and strict security headers.
 
 ---
 
@@ -22,110 +21,85 @@ We have created **Shvasa Bank**, a virtual Indian ATM banking simulation. The ap
 
 ```
 banking/
-├── index.html          # Semantic HTML5 UI structure (ATM bezel, screens, debit card, modals)
-├── style.css           # Glassmorphism, luxury fintech theme, 3D card physics, keyframe animations
-├── script.js           # Modular JavaScript simulation engine with localStorage persistence & Web Audio
-├── AGENTS.md           # This document (Project architecture, specifications, and walkthrough)
-├── README.md           # Student/Professor guide, build instructions, and academic disclaimers
-└── c-program/
-    └── atm.c          # Standalone, clean C program demonstrating the exact logic used by the UI
+├── index.html                    # Semantic HTML5 ATM UI (bezel, screens, modals, C logic panel)
+├── style.css                     # Glassmorphism emerald/gold theme, 3D card & shutter animations
+├── script.js                     # Interactive ATM engine, localStorage persistence & Web Audio FX
+├── build.cjs                     # ESM-safe CommonJS build script copying frontend assets to public/
+├── public/                       # Static web build output served exclusively by Express
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── server.js                     # Express backend with Helmet CSP, rate limits & hardened static serving
+├── api/index.js                  # Vercel serverless entry exporting Express app
+├── vercel.json                   # Vercel rewrites and security response headers
+├── package.json                  # Project manifest ("type": "module", build: "node build.cjs")
+├── controllers/                  # Request handlers (auth, account, transaction, system)
+├── routes/atmRoutes.js           # REST API route definitions
+├── services/                     # Business logic (account, session, transaction)
+├── middleware/                   # Error handling, logging, Joi validation & XSS/proto sanitizer
+├── utils/index.js                # Shared helpers
+├── c-program/
+│   └── atm.c                     # Standalone C program (PIN, Deposit, Withdraw, Mini-Statement, Change PIN)
+├── AGENTS.md                     # This document
+└── README.md                     # Setup guide and academic disclaimers
 ```
 
 ---
 
-## 3. Detailed Features & Architectural Components
+## 3. Core Banking & UI Features
 
-### A. Visual & UI/UX Design System
-- **Color Palette:**
-  - Background: Deep Forest Green (`#05140d` / `#0a2116`)
-  - Primary Accents: Emerald Green (`#10b981`), Mint (`#34d399`)
-  - Warm Highlights: Metallic Gold (`#f59e0b`, `#fef3c7`)
-  - Glass Panels: Frosted backdrop blur (`12px`) with subtle gold & emerald borders (`rgba(245, 158, 11, 0.4)`)
-- **Typography:**
-  - Headings: *Playfair Display* (Editorial luxury banking aesthetic)
-  - Interface: *Inter* (Crisp, clean legibility across all screen densities)
-  - Terminals & Data: *JetBrains Mono* (Terminal microtext, IFSC, card numbers, and C code)
-- **Atmospheric Effects:**
-  - Ambient floating particles and rotating organic leaf motifs.
-  - Subtle CRT scanline overlay across the ATM display screen.
-
-### B. Virtual Debit Card & Insertion Mechanics
-- **Card Aesthetics:**
-  - Metallic gold EMV chip with detailed etched circuit lines.
-  - Contactless payment curved wave indicators.
-  - Dual Mastercard/RuPay-style overlapping hologram circles.
-  - Partially masked card number: `4521 •••• •••• 8765`.
-  - Cardholder Name: `DEMO USER`, Expiry: `12/30`.
-- **Kinetic Animations:**
-  - 3D perspective hover tilt (`rotateX`, `translateY`).
-  - Upon user click, the card rotates and smoothly slides upward into the physical ATM slot (`cardSlideToAtm` keyframes).
-  - Slot intake LED changes from idle green pulse to active amber reading state.
-
-### C. Security & PIN Authentication Workflow
-- **Verification Engine:**
-  - 4-digit masked circular indicators (`○ ○ ○ ○` ➔ `● ● ● ●`).
-  - Interactive virtual on-screen keypad + full physical keyboard support (0-9, Backspace, Enter).
-  - Correct Demo PIN: `1234`.
-  - Maximum attempts: `3`.
-  - Security Lockout: If 3 wrong attempts occur, the system locks into a countdown screen with a 30-second live timer before auto-resetting.
-
-### D. Core Banking Operations
-1. **Account Balance Display:**
-   - Default Starting Balance: `₹10,000`.
-   - Real-time balance updates across both the ATM dashboard and Internet Banking tabs.
-2. **Cash Withdrawal:**
-   - Quick amount buttons: `₹500`, `₹1,000`, `₹2,000`, `₹5,000`, `₹10,000`.
-   - Custom amount numeric input with Indian Rupee (`₹`) prefix.
-   - **Validation Rules:**
-     - Amount must be strictly `> 0`.
-     - Amount must be in multiples of `₹100` (ATM denomination standard).
-     - Amount must not exceed the current available balance.
-   - **Confirmation Step:** Transparent breakdown showing withdrawal amount, current balance, remaining balance, and zero fees.
-3. **Cash Dispenser & Note Animation:**
-   - Motorized ATM cash shutter moves upward to reveal currency slot.
-   - Stylized demo notes (`₹500`, `₹200`, `₹100`) emerge with pop-up physics.
-4. **Thermal Receipt Printing:**
-   - Realistic receipt modal styled like physical thermal paper.
-   - Displays transaction timestamp, ATM ID (`GV-BLR-007`), card number, amount, and remaining balance.
-5. **Simulated Internet Banking:**
-   - **Summary Tab:** Account status, branch info, active balance.
-   - **History Tab:** Timeline ledger of all withdrawals and initial credit.
-   - **Details Tab:** IFSC code, Nominee status, Daily limit.
-   - **Security Tab:** 2FA status, AES-256 mock indicator.
-6. **Card Ejection & Session Reset:**
-   - Card slides out from the slot with reverse physics (`cardEjectFromAtm`).
-   - "Thank You" screen with "Start New Session" action.
-   - "Reset Demo Account" button in Settings to return balance to ₹10,000 at any time.
-
-### E. Web Audio Synthesizer (Zero External Audio Files)
-- Keypad click: `850 Hz` sine wave burst.
-- Card insertion: Dual-tone harmonic shift.
-- Cash counting: Staccato square wave dispensing simulation.
-- Success chime: Major triad chord (`C5 - E5 - G5`).
-- Error buzz: Low-frequency sawtooth wave (`220 Hz` ➔ `180 Hz`).
-- Includes a global **Sound ON/OFF** toggle in the header bar.
+- **Welcome / Idle Screen:** Luxury emerald & gold Shvasa Bank terminal with Team Bhairava — "Dhanush Gangadhar" credit badge.
+- **Card Insertion & PIN Authentication:** 3D animated card slot, 4-digit masked PIN keypad (`1234` default), physical keyboard support, and 3-attempt lockout timer (30s).
+- **Exclusive Screen Routing (`showScreen`):** Every service panel (`dashboardScreen`, `depositScreen`, `withdrawScreen`, `confirmWithdrawScreen`, `processingScreen`, `cashScreen`, `balanceScreen`, `netBankingScreen`, `ejectScreen`, `thankYouScreen`) is tracked in `allScreens` so switching services always hides the previous screen cleanly.
+- **Cash Deposit (`#depositBtn`):** Quick selectors (`₹500`–`₹10,000`) + custom input, validates `> 0` and multiples of `₹100`, processes through `processingScreen`, records `Cash Deposit`, updates balance, and transitions to the **Print Receipt** success screen (`DEPOSIT SUCCESSFUL`, `+ ₹amount`).
+- **Cash Withdrawal (`#withdrawBtn`):** Validates `> 0`, multiples of `₹100`, and sufficient balance; confirmation breakdown; motorized cash shutter & note animation; **Print Receipt** modal.
+- **Check Balance & Net Banking:** Real-time balance view, transaction history ledger (`+` emerald for deposits, `-` for withdrawals), account details, and **Security → Change Security PIN** (persisted in `localStorage` under `shvasa_pin`; resets to `1234` via Reset Demo Account).
+- **Card Ejection & Session Reset:** Reverse card animation, Thank You screen, and clean reset.
 
 ---
 
-## 4. Educational C Programming Connection
+## 4. C Program Architecture (`c-program/atm.c`)
 
-The user interface logic directly mirrors the clean, beginner-friendly C code found in [`c-program/atm.c`](./c-program/atm.c).
+Compiles cleanly with `gcc -Wall -Wextra` (zero warnings):
+- `clear_input_buffer()`: Flushes `stdin` until `\n` or `EOF` on every invalid `scanf` across PIN entry, main menu, deposit, withdrawal, and PIN change — eliminating infinite menu loops.
+- `record_transaction()`: Maintains a sliding window of the latest 5 session transactions (`history_amounts[5]`, `history_types[5][16]`, `transaction_count`) using `snprintf` + `memcpy`.
+- **Menu Options (`1–6`):**
+  1. Check Account Balance
+  2. Deposit Cash (validated, updates ledger + history)
+  3. Withdraw Money (validated, updates ledger + history)
+  4. Mini-Statement / Recent Activity (formatted table + ledger balance)
+  5. Change Security PIN (verifies current PIN, validates 4-digit range `1000–9999` & confirmation match)
+  6. Eject Card / Exit (`while (choice != 6)`)
 
-| Concept | C Implementation | JavaScript Interface Implementation |
+---
+
+## 5. Security Hardening (Web & Files)
+
+### Express Server (`server.js`)
+- **Disabled `X-Powered-By`** (`app.disable('x-powered-by')`) to avoid fingerprinting the server stack.
+- **Strict Helmet CSP & Defense-in-Depth Headers:** `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, Google Fonts allowlisted for styles/fonts, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
+- **Safe Static File Serving:** Removed root directory exposure (`express.static(__dirname)`). Static files are now served **exclusively** from `public/` with `dotfiles: 'deny'`.
+- **Explicit Source & Dotfile Denylist:** Returns `403 Forbidden` for any request matching dotfiles (`/.env`, `/.git`), server/config files (`server.js`, `build.cjs`, `package.json`, `vercel.json`, `AGENTS.md`, `README.md`), or source folders (`controllers/`, `services/`, `middleware/`, `routes/`, `utils/`, `c-program/`).
+- **Rate Limiting:** Global limiter (`100 req / 15 min`) plus stricter `authLimiter` (`15 req / 15 min`) mounted on `/api/auth`.
+- **Tightened Body Limits:** Reduced JSON and URL-encoded body size limits from `10mb` to `16kb`.
+
+### Input Sanitization (`middleware/sanitizer.js`)
+- Recursively strips `<script>` tags, `javascript:` URIs, inline event handlers (`on*=`), and angle brackets.
+- **Prototype Pollution Guard:** Drops `__proto__`, `constructor`, and `prototype` keys during recursive object sanitization.
+
+### Vercel & Repository Protection (`vercel.json`, `.gitignore`)
+- `vercel.json` enforces `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` (HSTS) on all routes.
+- `.gitignore` excludes `node_modules/`, `.env`, `.env.*`, compiled binaries (`*.exe`, `*.out`), logs, and local tooling caches (`.kilo/`).
+
+---
+
+## 6. Verification Checklist
+
+| Check | Command / Flow | Result |
 |---|---|---|
-| **Variables & Types** | `int balance = 10000;`<br>`int actual_pin = 1234;` | `STATE.balance = 10000;`<br>`STATE.actualPin = '1234';` |
-| **Input / Output** | `scanf("%d", &entered_pin);`<br>`printf("Available: %d", balance);` | Keypad click / input field listener<br>`balanceDisplay.textContent = formatCurrency(balance);` |
-| **Conditional Decisions** | `if (entered_pin == actual_pin)`<br>`else { attempts++; }` | `if (STATE.enteredPin === STATE.actualPin)`<br>`else { STATE.attempts++; }` |
-| **Multiple Branching** | `switch (choice) { case 1: ... case 2: ... }` | `menu-card` event listeners invoking specific view states |
-| **Boundary Validations** | `if (amount <= 0)`<br>`else if (amount % 100 != 0)`<br>`else if (amount > balance)` | Client-side input validation check matching exact error copy |
-| **Arithmetic Operators** | `balance = balance - withdraw_amount;` | `STATE.balance -= withdrawn; savePersistedData();` |
-| **Session Control** | `while (choice != 4) { ... }` | Dynamic screen view router toggling `.hidden` utility classes |
-
----
-
-## 5. Verification & Testing Performed
-
-1. **HTTP Server Validation:** Verified on `http://localhost:3000` returning `HTTP 200 OK`.
-2. **Browser Execution:** Verified screen transitions (Idle ➔ Reading ➔ PIN ➔ Dashboard ➔ Withdrawal ➔ Dispense ➔ Receipt ➔ Net Banking ➔ Ejection).
-3. **Data Persistence:** Verified that refreshing the browser retains the updated balance and transaction ledger via `localStorage`.
-4. **Code Quality:** Pure semantic HTML5, valid responsive CSS, and clean modular JS functions (`insertCard`, `verifyPin`, `withdrawMoney`, `addTransaction`, `ejectCard`, `resetDemo`).
+| C Compilation | `gcc -Wall -Wextra -fsyntax-only c-program/atm.c` | Zero warnings / errors |
+| C Runtime Flow | PIN `1234` → `abc` (safe error) → Deposit `1000` → Withdraw `2000` → Mini-Statement → Change PIN `5678` → Exit | Passed |
+| JS Syntax Check | `node --check script.js`, `node --check server.js`, `node --check middleware/sanitizer.js` | Passed |
+| Build Pipeline | `node build.cjs` (copies `index.html`, `style.css`, `script.js` → `public/`) | Passed |
+| Web Security | Direct requests to `/.env`, `/server.js`, `/package.json`, `/c-program/atm.c` return `403 Forbidden` | Verified |
+| Disclaimer | Educational simulation only — do **not** use real banking credentials or PINs | Active |

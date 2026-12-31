@@ -55,16 +55,38 @@ const logger = winston.createLogger({
 
 // Create Express application
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
 // ===== Middleware Stack =====
 
-// Security headers
+// Security headers with strict CSP
 app.use(helmet({
-  contentSecurityPolicy: false, // Disabled for demo frontend integration
-  crossOriginEmbedderPolicy: false
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+      imgSrc: ["'self'", "data:"],
+      connectSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"]
+    }
+  },
+  crossOriginEmbedderPolicy: false,
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
+
+// Extra defense-in-depth headers
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
 
 // CORS configuration
 app.use(cors({
@@ -86,9 +108,20 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-// Body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Body parsing middleware (tightened limit for ATM JSON payloads)
+app.use(express.json({ limit: '16kb' }));
+app.use(express.urlencoded({ extended: true, limit: '16kb' }));
+
+// Stricter rate limit specifically for authentication endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: {
+    error: 'Too many PIN authentication attempts. Please try again later.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false
+});
 
 // Request logging
 app.use(requestLogger(logger));
@@ -110,9 +143,21 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Serve static frontend files (check public folder, then root)
-app.use(express.static(join(__dirname, 'public')));
-app.use(express.static(__dirname));
+// Block direct HTTP access to dotfiles and server/source files
+const BLOCKED_PATH_PATTERNS = [
+  /\/\./,
+  /^\/(server\.js|build\.cjs|package(-lock)?\.json|vercel\.json|AGENTS\.md|README\.md)$/i,
+  /^\/(controllers|services|middleware|routes|utils|c-program)(\/|$)/i
+];
+app.use((req, res, next) => {
+  if (BLOCKED_PATH_PATTERNS.some(rx => rx.test(req.path))) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
+  next();
+});
+
+// Serve static frontend files ONLY from public/ (never expose project root)
+app.use(express.static(join(__dirname, 'public'), { dotfiles: 'deny' }));
 
 // API info endpoint
 const apiInfoHandler = (req, res) => {
@@ -153,13 +198,13 @@ app.get('/api', apiInfoHandler);
 
 app.get('/', (req, res, next) => {
   if (req.accepts('html')) {
-    return res.sendFile(join(__dirname, 'index.html'));
+    return res.sendFile(join(__dirname, 'public', 'index.html'));
   }
   return apiInfoHandler(req, res);
 });
 
 // Mount API routes
-app.use('/api/auth', atmRoutes.auth);
+app.use('/api/auth', authLimiter, atmRoutes.auth);
 app.use('/api/account', atmRoutes.account);
 app.use('/api/transactions', atmRoutes.transactions);
 app.use('/api/session', atmRoutes.session);

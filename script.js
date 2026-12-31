@@ -225,6 +225,10 @@
   // --------------------------------------------------------------------------
   function loadPersistedData() {
     try {
+      const savedPin = localStorage.getItem('shvasa_pin');
+      if (savedPin && /^\d{4}$/.test(savedPin)) {
+        STATE.actualPin = savedPin;
+      }
       const savedBalance = localStorage.getItem('shvasa_balance');
       if (savedBalance !== null) {
         STATE.balance = parseInt(savedBalance, 10);
@@ -253,6 +257,7 @@
   function savePersistedData() {
     try {
       localStorage.setItem('shvasa_balance', STATE.balance);
+      localStorage.setItem('shvasa_pin', STATE.actualPin);
       localStorage.setItem('shvasa_transactions', JSON.stringify(STATE.transactions));
     } catch (e) {
       console.warn('LocalStorage save error:', e);
@@ -847,11 +852,65 @@
       elements.nbContent.innerHTML = `
         <div class="nb-row"><span>2-Factor Auth:</span><span style="color:var(--emerald-bright);">ENABLED</span></div>
         <div class="nb-row"><span>Encryption:</span><span>AES-256 Bit Mock</span></div>
-        <div class="nb-row"><span>Demo PIN:</span><span class="mono">1234 (Educational)</span></div>
+        <div class="nb-row"><span>Active PIN:</span><span class="mono">•••• (Default: 1234)</span></div>
         <div class="nb-row"><span>Last Login:</span><span>Today, Virtual Session</span></div>
-        <p style="font-size:0.7rem;color:#9ca3af;margin-top:0.75rem;">Security policies adhere to simulated RBI cybersecurity guidelines for educational software.</p>
+        <div style="margin-top:0.8rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:0.75rem;font-weight:600;color:#fef3c7;margin-bottom:0.45rem;">🔐 Change Security PIN</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;">
+            <input type="password" id="oldPinInput" maxlength="4" inputmode="numeric" placeholder="Current" style="padding:0.4rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(0,0,0,0.35);color:#fff;font-size:0.75rem;text-align:center;" />
+            <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="New 4-digit" style="padding:0.4rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(0,0,0,0.35);color:#fff;font-size:0.75rem;text-align:center;" />
+            <input type="password" id="confirmPinInput" maxlength="4" inputmode="numeric" placeholder="Confirm" style="padding:0.4rem;border-radius:6px;border:1px solid rgba(52,211,153,0.3);background:rgba(0,0,0,0.35);color:#fff;font-size:0.75rem;text-align:center;" />
+          </div>
+          <button id="changePinSubmitBtn" class="btn-primary" style="margin-top:0.45rem;padding:0.42rem 0.75rem;font-size:0.75rem;width:100%;">Update PIN</button>
+          <div id="changePinMsg" style="font-size:0.72rem;margin-top:0.35rem;text-align:center;"></div>
+        </div>
       `;
+      const submitBtn = document.getElementById('changePinSubmitBtn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', handleChangePin);
+      }
     }
+  }
+
+  function handleChangePin() {
+    SoundFX.click();
+    const oldEl = document.getElementById('oldPinInput');
+    const newEl = document.getElementById('newPinInput');
+    const confirmEl = document.getElementById('confirmPinInput');
+    const msgEl = document.getElementById('changePinMsg');
+    if (!oldEl || !newEl || !confirmEl || !msgEl) return;
+
+    const oldPin = oldEl.value.trim();
+    const newPin = newEl.value.trim();
+    const confirmPin = confirmEl.value.trim();
+
+    if (oldPin !== STATE.actualPin) {
+      SoundFX.error();
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'DENIED: Current PIN verification failed.';
+      return;
+    }
+    if (!/^\d{4}$/.test(newPin)) {
+      SoundFX.error();
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'ERROR: New PIN must be exactly 4 numeric digits.';
+      return;
+    }
+    if (newPin !== confirmPin) {
+      SoundFX.error();
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'ERROR: New PINs do not match.';
+      return;
+    }
+
+    STATE.actualPin = newPin;
+    savePersistedData();
+    oldEl.value = '';
+    newEl.value = '';
+    confirmEl.value = '';
+    SoundFX.success();
+    msgEl.style.color = '#34d399';
+    msgEl.textContent = 'SUCCESS: PIN updated! Use your new PIN next time.';
   }
 
   // --------------------------------------------------------------------------
@@ -900,6 +959,7 @@
   function resetDemo() {
     SoundFX.click();
     STATE.balance = 10000;
+    STATE.actualPin = '1234';
     STATE.attempts = 0;
     STATE.enteredPin = '';
     STATE.transactions = [

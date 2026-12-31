@@ -1825,3 +1825,18 @@ body {
   .debit-card { width: 290px; height: 175px; }
   .c-logic-panel { width: 95%; }
 }
+
+/* Team Credit Badge on Welcome Screen */
+.idle-credit {
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(254, 243, 199, 0.78);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  text-align: center;
+}
+
+.idle-credit-name {
+  color: #f59e0b;
+  font-weight: 600;
+}

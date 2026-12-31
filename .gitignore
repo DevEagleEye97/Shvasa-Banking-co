@@ -1,5 +1,7 @@
-﻿node_modules/
+node_modules/
 .env
+.env.*
+!.env.example
 .DS_Store
 *.log
 npm-debug.log*
@@ -7,3 +9,6 @@ yarn-debug.log*
 yarn-error.log*
 build.py
 test.*
+*.exe
+*.out
+.kilo/
